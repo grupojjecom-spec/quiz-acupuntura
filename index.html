@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnóstico de Acupuntura — Descubra Seu Nível Real</title>
+  <meta name="description" content="Responda 18 perguntas e descubra em 5 minutos se você está realmente preparado para praticar acupuntura com segurança e resultados.">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green-dark:   #0d3b24;
+      --green-mid:    #1e6b45;
+      --green-light:  #2e9e65;
+      --gold:         #c9a227;
+      --gold-light:   #e4bc45;
+      --cream:        #f5f0eb;
+      --white:        #ffffff;
+      --text:         #1a1a2e;
+      --muted:        #6b7280;
+      --border:       #e2d9cf;
+      --red:          #dc2626;
+      --green-ok:     #16a34a;
+      --shadow:       0 4px 24px rgba(0,0,0,0.09);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #quiz-header {
+      background: var(--green-dark);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { color: var(--gold); font-size: 13px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    #step-counter { font-size: 12px; color: rgba(255,255,255,.55); display: none; }
+    #progress-wrap { background: var(--green-dark); padding: 0 20px 14px; display: none; }
+    .prog-track { background: rgba(255,255,255,.18); border-radius: 6px; height: 6px; overflow: hidden; }
+    #prog-fill { height: 100%; background: var(--gold); border-radius: 6px; transition: width .45s ease; width: 0%; }
+    #prog-label { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 6px; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 56px; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeUp .35s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--white); border-radius: 18px; padding: 28px 22px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--green-mid); color: var(--gold); padding: 5px 13px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; margin-bottom: 18px; }
+    .intro-h1 { font-size: clamp(24px, 5vw, 32px); font-weight: 900; line-height: 1.2; margin-bottom: 14px; }
+    .intro-h1 em { color: var(--green-mid); font-style: normal; }
+    .intro-sub { font-size: 15px; color: var(--muted); line-height: 1.65; margin-bottom: 22px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+    .stat-box { background: var(--cream); border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .stat-n { font-size: 24px; font-weight: 900; color: var(--green-mid); }
+    .stat-l { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .proof  { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: none; border-radius: 14px; padding: 18px 24px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all .2s; text-decoration: none; }
+    .btn-gold { background: var(--gold); color: var(--text); box-shadow: 0 4px 18px rgba(201,162,39,.4); }
+    .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(201,162,39,.5); }
+    .btn-gold:active { transform: none; }
+    .btn-outline { background: transparent; color: var(--green-mid); border: 2px solid var(--green-mid); font-size: 15px; padding: 14px 20px; }
+    .btn-outline:hover { background: var(--green-mid); color: #fff; }
+    .btn-next { display: none; margin-top: 14px; }
+    .q-label { font-size: 11px; font-weight: 700; color: var(--green-mid); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+    .q-title { font-size: clamp(18px,4vw,22px); font-weight: 700; line-height: 1.35; margin-bottom: 20px; }
+    .q-title strong { color: var(--green-dark); }
+    .opts { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .opt { display: flex; align-items: center; gap: 13px; border: 2px solid var(--border); border-radius: 13px; padding: 13px 15px; cursor: pointer; transition: all .2s; background: var(--white); user-select: none; }
+    .opt:hover { border-color: var(--green-light); background: #f0f8f4; }
+    .opt.selected { border-color: var(--green-mid); background: #eaf5f0; }
+    .opt.is-correct { border-color: var(--green-ok); background: #f0fdf4; }
+    .opt.is-wrong   { border-color: var(--red);      background: #fef2f2; }
+    .opt-letter { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--muted); flex-shrink: 0; transition: all .2s; }
+    .opt:hover .opt-letter, .opt.selected .opt-letter { background: var(--green-mid); border-color: var(--green-mid); color: #fff; }
+    .opt.is-correct .opt-letter { background: var(--green-ok); border-color: var(--green-ok); color: #fff; }
+    .opt.is-wrong   .opt-letter { background: var(--red);      border-color: var(--red);      color: #fff; }
+    .opt-text { font-size: 15px; line-height: 1.4; color: var(--text); }
+    .q-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .q-num  { background: var(--green-dark); color: var(--gold); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .q-pts  { font-size: 11px; color: var(--muted); }
+    .feedback { display: none; margin-top: 14px; padding: 13px 15px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; }
+    .fb-ok  { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+    .fb-err { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+    .big-icon { font-size: 52px; display: block; margin-bottom: 16px; }
+    .trans-h  { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+    .trans-p  { font-size: 15px; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
+    .warn-box { display: flex; gap: 10px; align-items: flex-start; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #78350f; margin-bottom: 22px; }
+    .load-bar-wrap { background: var(--border); border-radius: 8px; height: 10px; overflow: hidden; margin: 22px 0 6px; }
+    #load-bar { height: 100%; background: linear-gradient(90deg, var(--green-mid), var(--gold)); border-radius: 8px; width: 0%; transition: width .25s ease; }
+    #load-pct { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .load-steps { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+    .ls { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); opacity: .35; transition: opacity .3s; }
+    .ls.on   { opacity: 1; color: var(--green-mid); }
+    .ls.done { opacity: 1; color: var(--green-ok); }
+    .ls-icon { width: 26px; height: 26px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+    .ls.done .ls-icon { background: var(--green-ok); color: #fff; }
+    .level-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 18px; border-radius: 30px; font-size: 14px; font-weight: 700; margin-bottom: 20px; }
+    .lv-iniciante    { background: #fef3c7; color: #92400e; }
+    .lv-basico       { background: #fee2e2; color: #991b1b; }
+    .lv-intermediario{ background: #dbeafe; color: #1e40af; }
+    .lv-avancado     { background: #d1fae5; color: #065f46; }
+    .score-ring { width: 118px; height: 118px; border-radius: 50%; border: 6px solid var(--green-mid); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .score-n { font-size: 38px; font-weight: 900; color: var(--green-mid); line-height: 1; }
+    .score-t { font-size: 13px; color: var(--muted); }
+    .res-title { font-size: clamp(20px,4.5vw,24px); font-weight: 800; line-height: 1.3; margin-bottom: 12px; }
+    .res-desc  { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .gaps-box  { background: var(--cream); border-radius: 13px; padding: 16px; margin-bottom: 22px; }
+    .gaps-title{ font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+    .gap-row { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 9px; font-size: 14px; }
+    .gap-ico { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .cta-hint { background: var(--green-dark); color: rgba(255,255,255,.9); border-radius: 12px; padding: 15px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+    .cta-hint strong { color: var(--gold); }
+    .offer-dark { background: var(--green-dark); color: #fff; border-radius: 18px; padding: 26px 22px; margin-bottom: 14px; }
+    .offer-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--gold); color: var(--text); padding: 5px 13px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 16px; }
+    .offer-h2 { font-size: clamp(22px,4.5vw,28px); font-weight: 900; line-height: 1.25; margin-bottom: 10px; }
+    .offer-h2 em { color: var(--gold); font-style: normal; }
+    .offer-sub { font-size: 14px; color: rgba(255,255,255,.75); line-height: 1.6; margin-bottom: 20px; }
+    .expert-row { background: #fff; border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .expert-av { width: 54px; height: 54px; border-radius: 50%; background: var(--cream); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+    .expert-name { font-size: 16px; font-weight: 700; color: var(--text); }
+    .expert-role { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .feat { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: rgba(255,255,255,.88); }
+    .feat-ico { color: var(--gold); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .guarantee { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.1); border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; font-size: 13px; color: rgba(255,255,255,.8); }
+    .offer-cta { background: var(--gold); color: var(--text); border: none; border-radius: 14px; padding: 20px 24px; font-size: 18px; font-weight: 800; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 24px rgba(201,162,39,.5); transition: all .2s; text-decoration: none; }
+    .offer-cta:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .no-thanks { text-align: center; font-size: 12px; color: rgba(255,255,255,.4); margin-top: 12px; cursor: pointer; text-decoration: underline; }
+    .testi { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    .stars { color: var(--gold); font-size: 13px; margin-bottom: 7px; }
+    .testi-text { font-size: 14px; line-height: 1.5; margin-bottom: 9px; }
+    .testi-by { font-size: 12px; font-weight: 700; color: var(--muted); }
+    @media (min-width: 480px) { main { padding: 32px 24px 70px; } }
+    .case-box { background: #f0f7f4; border-left: 4px solid var(--green-mid); border-radius: 0 12px 12px 0; padding: 13px 15px; margin-bottom: 18px; }
+    .case-tag { font-size: 11px; font-weight: 700; color: var(--green-mid); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px; }
+    .case-text { font-size: 14px; line-height: 1.65; color: var(--text); }
+    .case-instruction { font-size: 14px; font-weight: 700; color: var(--text); text-align: center; margin-bottom: 14px; }
+    .case-hint { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+    .vpoint { cursor: pointer; }
+    .vpoint circle { fill: #fff; stroke: #e53e3e; stroke-width: 2.5; transition: fill .15s, stroke .15s; }
+    .vpoint text  { font-size: 13px; font-weight: 800; fill: #e53e3e; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+    .vpoint:hover circle { fill: #fff5f5; }
+    .vpoint.vp-sel circle { fill: var(--green-mid); stroke: var(--green-mid); }
+    .vpoint.vp-sel text  { fill: #fff; }
+    .vpoint.vp-ok  circle { fill: #16a34a !important; stroke: #16a34a !important; }
+    .vpoint.vp-ok  text   { fill: #fff !important; }
+    .vpoint.vp-err circle { fill: #dc2626 !important; stroke: #dc2626 !important; }
+    .vpoint.vp-err text   { fill: #fff !important; }
+    .vpoint.vp-miss circle { fill: #fff !important; stroke: #16a34a !important; stroke-width: 3 !important; stroke-dasharray: 6,3; }
+    .vpoint.vp-miss text   { fill: #16a34a !important; }
+    .verify-btn { width: 100%; border: 2px solid var(--green-mid); border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 700; color: var(--green-mid); background: transparent; cursor: pointer; transition: all .2s; margin-top: 14px; }
+    .verify-btn:not(:disabled):hover { background: var(--green-mid); color: #fff; }
+    .verify-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .legend-row { display: flex; gap: 16px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+    .ld-red    { background: transparent; border: 2.5px solid #e53e3e; }
+    .ld-green  { background: #16a34a; }
+    .ld-sel    { background: var(--green-mid); }
+  </style>
+</head>
+<body>
+
+<div id="quiz-header">
+  <div class="logo">🪡 Diagnóstico de Acupuntura</div>
+  <div id="step-counter"></div>
+</div>
+<div id="progress-wrap">
+  <div class="prog-track"><div id="prog-fill"></div></div>
+  <div id="prog-label"></div>
+</div>
+
+<main>
+
+  <div id="s0" class="screen active">
+    <div class="card">
+      <div class="badge">🪡 Teste Diagnóstico Oficial</div>
+      <h1 class="intro-h1">Você está realmente pronto para <em>atender com acupuntura</em>?</h1>
+      <p class="intro-sub">Responda 18 perguntas e descubra em 5 minutos qual é o seu nível real de conhecimento — e o que ainda falta para você praticar com segurança e resultados.</p>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-n">18</div><div class="stat-l">Perguntas</div></div>
+        <div class="stat-box"><div class="stat-n">5min</div><div class="stat-l">Duração</div></div>
+        <div class="stat-box"><div class="stat-n">100%</div><div class="stat-l">Gratuito</div></div>
+      </div>
+      <button class="btn btn-gold" onclick="go(1)">Iniciar Meu Diagnóstico →</button>
+      <p class="proof">Mais de 3.200 profissionais de saúde já fizeram este teste</p>
+    </div>
+  </div>
+
+  <div id="s1" class="screen">
+    <div class="card">
+      <div class="q-label">Sobre você • 1 de 4</div>
+      <h2 class="q-title">Qual é a sua <strong>área de atuação</strong> atual?</h2>
+      <ul class="opts">
+        <li class="opt" onclick="qual(this,1,'medico')"><div class="opt-letter">A</div><span class="opt-text">Médico/a ou Cirurgião/ã</span></li>
+        <li class="opt" onclick="qual(this,1,'fisio')"><div class="opt-letter">B</div><span class="opt-text">Fisioterapeuta</span></li>
+        <li class="opt" onclick="qual(this,1,'enfermeiro')"><div class="opt-letter">C</div><span class="opt-text">Enfermeiro/a, Farmacêutico/a ou Nutricionista</span></li>
+        <li class="opt" onclick="qual(this,1,'outro_saude')"><div class="opt-letter">D</div><span class="opt-text">Outra área da saúde (Biomédico, Terapeuta, Psicólogo, etc.)</span></li>
+        <li class="opt" onclick="qual(this,1,'outra_area')"><div class="opt-letter">E</div><span class="opt-text">Sou de outra área — busco renda extra ou reconversão de carreira</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="s2" class="screen">
+    <div class="card">
+      <div class="q-label">Sobre você • 2 de 4</div>
+      <h2 class="q-title">Você já fez algum <strong>curso ou treinamento</strong> de acupuntura?</h2>
+      <ul class="opts">
+        <li class="opt" onclick="qual(this,2,'nunca')"><div class="opt-letter">A</div><span class="opt-text">Nunca estudei acupuntura formalmente</span></li>
+        <li class="opt" onclick="qual(this,2,'intro')"><div class="opt-letter">B</div><span class="opt-text">Fiz apenas um workshop ou aula introdutória</span></li>
+        <li class="opt" onclick="qual(this,2,'basico')"><div class="opt-letter">C</div><span class="opt-text">Tenho formação básica (menos de 300 horas)</span></li>
+        <li class="opt" onclick="qual(this,2,'completo')"><div class="opt-letter">D</div><span class="opt-text">Tenho formação completa (300h ou mais)</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="s3" class="screen">
+    <div class="card">
+      <div class="q-label">Sobre você • 3 de 4</div>
+      <h2 class="q-title">Qual é o seu <strong>principal objetivo</strong> com a acupuntura?</h2>
+      <ul class="opts">
+        <li class="opt" onclick="qual(this,3,'clinica')"><div class="opt-letter">A</div><span class="opt-text">Adicionar à minha prática clínica para atender mais pacientes</span></li>
+        <li class="opt" onclick="qual(this,3,'renda')"><div class="opt-letter">B</div><span class="opt-text">Ter uma fonte de renda extra além do emprego atual</span></li>
+        <li class="opt" onclick="qual(this,3,'carreira')"><div class="opt-letter">C</div><span class="opt-text">Mudar completamente de área e viver de acupuntura</span></li>
+        <li class="opt" onclick="qual(this,3,'pessoal')"><div class="opt-letter">D</div><span class="opt-text">Tratar a mim mesmo/a, família ou pessoas próximas</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="s4" class="screen">
+    <div class="card">
+      <div class="q-label">Sobre você • 4 de 4</div>
+      <h2 class="q-title">Se fosse começar amanhã, qual seria o seu <strong>maior obstáculo</strong>?</h2>
+      <ul class="opts">
+        <li class="opt" onclick="qual(this,4,'conhecimento')"><div class="opt-letter">A</div><span class="opt-text">Falta de conhecimento técnico para atender com segurança</span></li>
+        <li class="opt" onclick="qual(this,4,'inicio')"><div class="opt-letter">B</div><span class="opt-text">Não sei por onde começar nem qual curso escolher</span></li>
+        <li class="opt" onclick="qual(this,4,'pacientes')"><div class="opt-letter">C</div><span class="opt-text">Medo de não conseguir pacientes ou não ter retorno financeiro</span></li>
+        <li class="opt" onclick="qual(this,4,'tempo')"><div class="opt-letter">D</div><span class="opt-text">Falta de tempo para estudar conciliando com o que já faço</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="s5" class="screen">
+    <div class="card" style="text-align:center">
+      <span class="big-icon">🎯</span>
+      <h2 class="trans-h">Perfeito! Agora vem a parte mais importante.</h2>
+      <p class="trans-p">Vamos avaliar o seu <strong>conhecimento técnico real</strong> em acupuntura. São <strong>14 perguntas</strong> sobre os fundamentos que todo profissional precisa dominar para atender com segurança e resultados.<br><br>Seja honesto/a com você mesmo/a — <strong>não pesquise as respostas</strong>. Este é o seu diagnóstico real.</p>
+      <div class="warn-box"><span>⚠️</span><span>As perguntas ficam progressivamente mais difíceis. Isso é <strong>intencional</strong> — para mapear com precisão onde estão suas lacunas.</span></div>
+      <button class="btn btn-gold" onclick="go(6)">Começar o Teste Técnico →</button>
+    </div>
+  </div>
+
+  <div id="s6" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 1 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">O que são os <strong>meridianos</strong> na Medicina Tradicional Chinesa?</h2><ul class="opts" id="o6"><li class="opt" data-correct="false" onclick="know(this,6)"><div class="opt-letter">A</div><span class="opt-text">Canais por onde o sangue circula no corpo, identificados pela medicina chinesa</span></li><li class="opt" data-correct="true" onclick="know(this,6)"><div class="opt-letter">B</div><span class="opt-text">Canais invisíveis por onde a energia vital (Qi) circula, conectando órgãos e superfície corporal</span></li><li class="opt" data-correct="false" onclick="know(this,6)"><div class="opt-letter">C</div><span class="opt-text">Nervos do sistema nervoso periférico mapeados pela medicina oriental</span></li><li class="opt" data-correct="false" onclick="know(this,6)"><div class="opt-letter">D</div><span class="opt-text">Vasos linfáticos especiais identificados nos textos clássicos chineses</span></li></ul><div id="fb6" class="feedback"></div><button id="nx6" class="btn btn-gold btn-next" onclick="go(7)">Próxima →</button></div></div>
+  <div id="s7" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 2 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">Quantos <strong>meridianos principais</strong> (regulares) existem na MTC?</h2><ul class="opts" id="o7"><li class="opt" data-correct="true" onclick="know(this,7)"><div class="opt-letter">A</div><span class="opt-text">12 meridianos</span></li><li class="opt" data-correct="false" onclick="know(this,7)"><div class="opt-letter">B</div><span class="opt-text">8 meridianos</span></li><li class="opt" data-correct="false" onclick="know(this,7)"><div class="opt-letter">C</div><span class="opt-text">10 meridianos</span></li><li class="opt" data-correct="false" onclick="know(this,7)"><div class="opt-letter">D</div><span class="opt-text">14 meridianos</span></li></ul><div id="fb7" class="feedback"></div><button id="nx7" class="btn btn-gold btn-next" onclick="go(8)">Próxima →</button></div></div>
+  <div id="s8" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 3 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">O que é o <strong>Qi</strong> ("Chi") na Medicina Tradicional Chinesa?</h2><ul class="opts" id="o8"><li class="opt" data-correct="false" onclick="know(this,8)"><div class="opt-letter">A</div><span class="opt-text">Um tipo específico de técnica de respiração e meditação taoísta</span></li><li class="opt" data-correct="false" onclick="know(this,8)"><div class="opt-letter">B</div><span class="opt-text">O nome chinês para a prática de inserção de agulhas em pontos específicos</span></li><li class="opt" data-correct="false" onclick="know(this,8)"><div class="opt-letter">C</div><span class="opt-text">Um fitoterápico tradicional utilizado em conjunto com a acupuntura</span></li><li class="opt" data-correct="true" onclick="know(this,8)"><div class="opt-letter">D</div><span class="opt-text">A força vital ou energia que circula pelo corpo, sustentando saúde e equilíbrio</span></li></ul><div id="fb8" class="feedback"></div><button id="nx8" class="btn btn-gold btn-next" onclick="go(9)">Próxima →</button></div></div>
+  <div id="s9" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 4 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">Na Teoria dos <strong>5 Elementos</strong>, qual órgão corresponde ao elemento <strong>Madeira</strong>?</h2><ul class="opts" id="o9"><li class="opt" data-correct="false" onclick="know(this,9)"><div class="opt-letter">A</div><span class="opt-text">Coração — associado ao Fogo e à emoção alegria</span></li><li class="opt" data-correct="true" onclick="know(this,9)"><div class="opt-letter">B</div><span class="opt-text">Fígado — associado à Madeira e à emoção raiva</span></li><li class="opt" data-correct="false" onclick="know(this,9)"><div class="opt-letter">C</div><span class="opt-text">Rim — associado à Água e ao armazenamento da essência vital</span></li><li class="opt" data-correct="false" onclick="know(this,9)"><div class="opt-letter">D</div><span class="opt-text">Pulmão — associado ao Metal e à emoção tristeza</span></li></ul><div id="fb9" class="feedback"></div><button id="nx9" class="btn btn-gold btn-next" onclick="go(10)">Próxima →</button></div></div>
+  <div id="s10" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 5 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">O que significa <strong>"tonificar"</strong> um ponto de acupuntura?</h2><ul class="opts" id="o10"><li class="opt" data-correct="true" onclick="know(this,10)"><div class="opt-letter">A</div><span class="opt-text">Estimular e reforçar a energia deficiente (vazio) de um órgão ou meridiano</span></li><li class="opt" data-correct="false" onclick="know(this,10)"><div class="opt-letter">B</div><span class="opt-text">Inserir agulhas mais profundamente para atingir os músculos subjacentes</span></li><li class="opt" data-correct="false" onclick="know(this,10)"><div class="opt-letter">C</div><span class="opt-text">Aplicar moxabustão no ponto para aquecê-lo antes de agulhar</span></li><li class="opt" data-correct="false" onclick="know(this,10)"><div class="opt-letter">D</div><span class="opt-text">Usar maior número de agulhas no mesmo ponto para amplificar o efeito</span></li></ul><div id="fb10" class="feedback"></div><button id="nx10" class="btn btn-gold btn-next" onclick="go(11)">Próxima →</button></div></div>
+  <div id="s11" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 6 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">O <strong>diagnóstico pela língua</strong> na MTC avalia principalmente:</h2><ul class="opts" id="o11"><li class="opt" data-correct="false" onclick="know(this,11)"><div class="opt-letter">A</div><span class="opt-text">Apenas a coloração da língua (vermelha, pálida ou roxa)</span></li><li class="opt" data-correct="false" onclick="know(this,11)"><div class="opt-letter">B</div><span class="opt-text">O tamanho e a mobilidade da língua durante a deglutição</span></li><li class="opt" data-correct="true" onclick="know(this,11)"><div class="opt-letter">C</div><span class="opt-text">Cor do corpo, forma, umidade e características da saburra (revestimento)</span></li><li class="opt" data-correct="false" onclick="know(this,11)"><div class="opt-letter">D</div><span class="opt-text">A temperatura e a sensibilidade da língua ao toque e ao calor</span></li></ul><div id="fb11" class="feedback"></div><button id="nx11" class="btn btn-gold btn-next" onclick="go(12)">Próxima →</button></div></div>
+  <div id="s12" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 7 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">A <strong>moxabustão</strong> é indicada principalmente quando o paciente apresenta:</h2><ul class="opts" id="o12"><li class="opt" data-correct="false" onclick="know(this,12)"><div class="opt-letter">A</div><span class="opt-text">Excesso de calor no organismo com febre e inflamação aguda</span></li><li class="opt" data-correct="false" onclick="know(this,12)"><div class="opt-letter">B</div><span class="opt-text">Hipertensão com rubor facial intenso e calor ascendente</span></li><li class="opt" data-correct="false" onclick="know(this,12)"><div class="opt-letter">C</div><span class="opt-text">Qualquer condição de dor aguda, independente do padrão energético</span></li><li class="opt" data-correct="true" onclick="know(this,12)"><div class="opt-letter">D</div><span class="opt-text">Padrão de frio, vazio ou deficiência energética com necessidade de aquecimento</span></li></ul><div id="fb12" class="feedback"></div><button id="nx12" class="btn btn-gold btn-next" onclick="go(13)">Próxima →</button></div></div>
+  <div id="s13" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 8 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">Qual é uma <strong>contraindicação</strong> para o uso de eletroacupuntura?</h2><ul class="opts" id="o13"><li class="opt" data-correct="false" onclick="know(this,13)"><div class="opt-letter">A</div><span class="opt-text">Hipertensão arterial leve controlada com medicação</span></li><li class="opt" data-correct="true" onclick="know(this,13)"><div class="opt-letter">B</div><span class="opt-text">Paciente com marca-passo cardíaco implantado</span></li><li class="opt" data-correct="false" onclick="know(this,13)"><div class="opt-letter">C</div><span class="opt-text">Dores musculares crônicas nas costas e no pescoço</span></li><li class="opt" data-correct="false" onclick="know(this,13)"><div class="opt-letter">D</div><span class="opt-text">Ansiedade e estresse crônico com dificuldade para relaxar</span></li></ul><div id="fb13" class="feedback"></div><button id="nx13" class="btn btn-gold btn-next" onclick="go(14)">Próxima →</button></div></div>
+  <div id="s14" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 9 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">O ponto <strong>E36 (Zusanli)</strong> é indicado principalmente para:</h2><ul class="opts" id="o14"><li class="opt" data-correct="false" onclick="know(this,14)"><div class="opt-letter">A</div><span class="opt-text">Tratar enxaquecas e dores de cabeça tensionais</span></li><li class="opt" data-correct="false" onclick="know(this,14)"><div class="opt-letter">B</div><span class="opt-text">Aliviar dores na coluna lombar e ciatalgia</span></li><li class="opt" data-correct="true" onclick="know(this,14)"><div class="opt-letter">C</div><span class="opt-text">Fortalecer a energia digestiva, o sistema imune e a vitalidade geral do organismo</span></li><li class="opt" data-correct="false" onclick="know(this,14)"><div class="opt-letter">D</div><span class="opt-text">Tratar insônia, ansiedade e desequilíbrios emocionais</span></li></ul><div id="fb14" class="feedback"></div><button id="nx14" class="btn btn-gold btn-next" onclick="go(15)">Próxima →</button></div></div>
+  <div id="s15" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 10 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">Quantos <strong>meridianos extraordinários</strong> (curiosos) existem na MTC?</h2><ul class="opts" id="o15"><li class="opt" data-correct="true" onclick="know(this,15)"><div class="opt-letter">A</div><span class="opt-text">8 meridianos</span></li><li class="opt" data-correct="false" onclick="know(this,15)"><div class="opt-letter">B</div><span class="opt-text">4 meridianos</span></li><li class="opt" data-correct="false" onclick="know(this,15)"><div class="opt-letter">C</div><span class="opt-text">6 meridianos</span></li><li class="opt" data-correct="false" onclick="know(this,15)"><div class="opt-letter">D</div><span class="opt-text">10 meridianos</span></li></ul><div id="fb15" class="feedback"></div><button id="nx15" class="btn btn-gold btn-next" onclick="go(16)">Próxima →</button></div></div>
+  <div id="s16" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 11 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">No <strong>diagnóstico pelo pulso</strong> da MTC, quantas posições são avaliadas em cada punho?</h2><ul class="opts" id="o16"><li class="opt" data-correct="false" onclick="know(this,16)"><div class="opt-letter">A</div><span class="opt-text">1 posição central</span></li><li class="opt" data-correct="false" onclick="know(this,16)"><div class="opt-letter">B</div><span class="opt-text">2 posições (proximal e distal)</span></li><li class="opt" data-correct="false" onclick="know(this,16)"><div class="opt-letter">C</div><span class="opt-text">5 posições (uma para cada elemento)</span></li><li class="opt" data-correct="true" onclick="know(this,16)"><div class="opt-letter">D</div><span class="opt-text">3 posições: Cun, Guan e Chi — cada uma refletindo órgãos específicos</span></li></ul><div id="fb16" class="feedback"></div><button id="nx16" class="btn btn-gold btn-next" onclick="go(17)">Próxima →</button></div></div>
+  <div id="s17" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 12 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">A Teoria <strong>Zang-Fu</strong> refere-se a:</h2><ul class="opts" id="o17"><li class="opt" data-correct="false" onclick="know(this,17)"><div class="opt-letter">A</div><span class="opt-text">Os 5 Elementos e suas relações de geração e controle mútuo</span></li><li class="opt" data-correct="true" onclick="know(this,17)"><div class="opt-letter">B</div><span class="opt-text">Os órgãos internos e suas funções energéticas, fisiológicas e emocionais</span></li><li class="opt" data-correct="false" onclick="know(this,17)"><div class="opt-letter">C</div><span class="opt-text">As técnicas de inserção de agulhas em diferentes ângulos e profundidades</span></li><li class="opt" data-correct="false" onclick="know(this,17)"><div class="opt-letter">D</div><span class="opt-text">O sistema de pontos de acupuntura localizados na orelha</span></li></ul><div id="fb17" class="feedback"></div><button id="nx17" class="btn btn-gold btn-next" onclick="go(18)">Próxima →</button></div></div>
+  <div id="s18" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 13 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">Para praticar acupuntura <strong>legalmente no Brasil</strong>, é necessário:</h2><ul class="opts" id="o18"><li class="opt" data-correct="false" onclick="know(this,18)"><div class="opt-letter">A</div><span class="opt-text">Qualquer pessoa pode praticar após um curso básico</span></li><li class="opt" data-correct="false" onclick="know(this,18)"><div class="opt-letter">B</div><span class="opt-text">É necessário ser médico/a registrado/a no CRM</span></li><li class="opt" data-correct="true" onclick="know(this,18)"><div class="opt-letter">C</div><span class="opt-text">Ser profissional de saúde habilitado e atuar dentro do escopo reconhecido pelo próprio conselho de classe</span></li><li class="opt" data-correct="false" onclick="know(this,18)"><div class="opt-letter">D</div><span class="opt-text">Obter registro específico no Ministério da Saúde</span></li></ul><div id="fb18" class="feedback"></div><button id="nx18" class="btn btn-gold btn-next" onclick="go(19)">Próxima →</button></div></div>
+  <div id="s19" class="screen"><div class="card"><div class="q-meta"><span class="q-num">Pergunta 14 de 14</span><span class="q-pts">+1 ponto</span></div><h2 class="q-title">Qual é a diferença entre síndrome de <strong>Vazio</strong> e síndrome de <strong>Plenitude</strong> na MTC?</h2><ul class="opts" id="o19"><li class="opt" data-correct="true" onclick="know(this,19)"><div class="opt-letter">A</div><span class="opt-text">Vazio é deficiência de Qi, sangue ou essência vital; Plenitude é excesso ou estagnação de energia ou substâncias</span></li><li class="opt" data-correct="false" onclick="know(this,19)"><div class="opt-letter">B</div><span class="opt-text">Vazio indica doenças crônicas; Plenitude indica doenças agudas</span></li><li class="opt" data-correct="false" onclick="know(this,19)"><div class="opt-letter">C</div><span class="opt-text">Vazio refere-se a pacientes magros; Plenitude, a pacientes com sobrepeso</span></li><li class="opt" data-correct="false" onclick="know(this,19)"><div class="opt-letter">D</div><span class="opt-text">Vazio indica poucos pontos no protocolo; Plenitude indica uso excessivo de agulhas</span></li></ul><div id="fb19" class="feedback"></div><button id="nx19" class="btn btn-gold btn-next" onclick="go('c1')">Próxima fase →</button></div></div>
+
+  <div id="sc1" class="screen">
+    <div class="card" style="text-align:center">
+      <span style="font-size:56px;display:block;margin-bottom:18px">🩺</span>
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:12px;line-height:1.35">Agora vamos simular a prática clínica</h2>
+      <p style="font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:20px">Você verá <strong>4 casos reais de pacientes</strong> com uma imagem da região do corpo. Pontos de acupuntura estarão marcados — você deve clicar em <strong>quais agulharia</strong> para tratar a condição descrita.</p>
+      <div class="warn-box" style="text-align:left;margin-bottom:24px"><span>⚠️</span><span>Na clínica real, <strong>agulhar o ponto errado</strong> pode invalidar todo o tratamento.</span></div>
+      <button class="btn btn-gold" onclick="go('c2')">Iniciar Simulação Clínica →</button>
+    </div>
+  </div>
+
+  <div id="sc2" class="screen">
+    <div class="card">
+      <div class="q-meta"><span class="q-num">Caso Clínico 1 de 4</span><span class="q-pts">Simulação</span></div>
+      <div class="case-box"><div class="case-tag">📋 Anamnese</div><div class="case-text">Paciente, 38 anos, chega com <strong>dor de cabeça occipital bilateral</strong>, pulsátil, piora com estresse e exposição ao vento frio. Língua levemente roxa nas bordas. Pulso em corda. Sem febre. Dor há 2 semanas.</div></div>
+      <p class="case-instruction">Selecione os <strong>2 pontos principais</strong> que você agulharia neste caso:</p>
+      <div class="legend-row"><div class="legend-item"><div class="legend-dot ld-red"></div>Disponível</div><div class="legend-item"><div class="legend-dot ld-sel"></div>Selecionado</div><div class="legend-item"><div class="legend-dot ld-green"></div>Correto</div></div>
+      <svg id="svg-c2" viewBox="0 0 280 355" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:300px;display:block;margin:0 auto 6px;overflow:visible">
+        <ellipse cx="140" cy="62" rx="88" ry="58" fill="#7a5230" opacity="0.22"/>
+        <ellipse cx="140" cy="125" rx="90" ry="108" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <ellipse cx="52" cy="122" rx="10" ry="18" fill="#fde8d0" stroke="#c4956a" stroke-width="1.5"/>
+        <ellipse cx="228" cy="122" rx="10" ry="18" fill="#fde8d0" stroke="#c4956a" stroke-width="1.5"/>
+        <path d="M110,226 Q110,244 116,248 L116,335 L164,335 L164,248 Q170,244 170,226" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <line x1="140" y1="248" x2="140" y2="335" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <path d="M88,228 Q140,236 192,228" fill="none" stroke="#c4956a" stroke-width="1.5" opacity="0.6"/>
+        <text x="140" y="350" font-family="sans-serif" font-size="11" fill="#9ca3af" text-anchor="middle">Vista posterior — Cabeça e pescoço</text>
+        <g class="vpoint" id="vc2-1" data-num="1" onclick="selectVP(this,'c2',1)"><circle cx="140" cy="42" r="22"/><text x="140" y="42">1</text></g>
+        <g class="vpoint" id="vc2-2" data-num="2" onclick="selectVP(this,'c2',2)"><circle cx="58" cy="152" r="22"/><text x="58" y="152">2</text></g>
+        <g class="vpoint" id="vc2-3" data-num="3" onclick="selectVP(this,'c2',3)"><circle cx="222" cy="152" r="22"/><text x="222" y="152">3</text></g>
+        <g class="vpoint" id="vc2-4" data-num="4" onclick="selectVP(this,'c2',4)"><circle cx="94" cy="222" r="22"/><text x="94" y="222">4</text></g>
+        <g class="vpoint" id="vc2-5" data-num="5" onclick="selectVP(this,'c2',5)"><circle cx="186" cy="222" r="22"/><text x="186" y="222">5</text></g>
+        <g class="vpoint" id="vc2-6" data-num="6" onclick="selectVP(this,'c2',6)"><circle cx="140" cy="272" r="22"/><text x="140" y="272">6</text></g>
+      </svg>
+      <p class="case-hint">Toque nos pontos para selecionar • Selecione exatamente 2 pontos</p>
+      <div id="vfb-c2" class="feedback" style="display:none"></div>
+      <button id="vbtn-c2" class="verify-btn" disabled onclick="verifyVC('c2')">Verificar Seleção</button>
+      <button id="vnx-c2" class="btn btn-gold btn-next" style="display:none" onclick="go('c3')">Próximo Caso →</button>
+    </div>
+  </div>
+
+  <div id="sc3" class="screen">
+    <div class="card">
+      <div class="q-meta"><span class="q-num">Caso Clínico 2 de 4</span><span class="q-pts">Simulação</span></div>
+      <div class="case-box"><div class="case-tag">📋 Anamnese</div><div class="case-text">Paciente, 52 anos, <strong>dor lombar bilateral crônica</strong> há 3 semanas, sensação de frio na região, piora no frio e melhora com aplicação de calor. Língua pálida. Pulso profundo e lento. Urina frequente à noite.</div></div>
+      <p class="case-instruction">Selecione os <strong>2 pontos bilaterais</strong> principais para este padrão clínico:</p>
+      <div class="legend-row"><div class="legend-item"><div class="legend-dot ld-red"></div>Disponível</div><div class="legend-item"><div class="legend-dot ld-sel"></div>Selecionado</div><div class="legend-item"><div class="legend-dot ld-green"></div>Correto</div></div>
+      <svg id="svg-c3" viewBox="0 0 280 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:300px;display:block;margin:0 auto 6px;overflow:visible">
+        <path d="M50,30 Q60,20 140,15 Q220,20 230,30 L232,120 Q222,165 216,200 Q218,240 220,300 L60,300 Q62,240 64,200 Q58,165 48,120 Z" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <line x1="140" y1="20" x2="140" y2="300" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <path d="M64,242 Q100,228 140,232 Q180,228 216,242" fill="none" stroke="#c4956a" stroke-width="1.5" opacity="0.6"/>
+        <ellipse cx="100" cy="80" rx="32" ry="44" fill="none" stroke="#c4956a" stroke-width="1" opacity="0.4"/>
+        <ellipse cx="180" cy="80" rx="32" ry="44" fill="none" stroke="#c4956a" stroke-width="1" opacity="0.4"/>
+        <text x="140" y="322" font-family="sans-serif" font-size="11" fill="#9ca3af" text-anchor="middle">Vista posterior — Região torácica e lombar</text>
+        <g class="vpoint" id="vc3-1" data-num="1" onclick="selectVP(this,'c3',1)"><circle cx="100" cy="78" r="22"/><text x="100" y="78">1</text></g>
+        <g class="vpoint" id="vc3-2" data-num="2" onclick="selectVP(this,'c3',2)"><circle cx="180" cy="78" r="22"/><text x="180" y="78">2</text></g>
+        <g class="vpoint" id="vc3-3" data-num="3" onclick="selectVP(this,'c3',3)"><circle cx="102" cy="158" r="22"/><text x="102" y="158">3</text></g>
+        <g class="vpoint" id="vc3-4" data-num="4" onclick="selectVP(this,'c3',4)"><circle cx="178" cy="158" r="22"/><text x="178" y="158">4</text></g>
+        <g class="vpoint" id="vc3-5" data-num="5" onclick="selectVP(this,'c3',5)"><circle cx="140" cy="206" r="22"/><text x="140" y="206">5</text></g>
+        <g class="vpoint" id="vc3-6" data-num="6" onclick="selectVP(this,'c3',6)"><circle cx="140" cy="256" r="22"/><text x="140" y="256">6</text></g>
+      </svg>
+      <p class="case-hint">Toque nos pontos para selecionar • Selecione exatamente 2 pontos</p>
+      <div id="vfb-c3" class="feedback" style="display:none"></div>
+      <button id="vbtn-c3" class="verify-btn" disabled onclick="verifyVC('c3')">Verificar Seleção</button>
+      <button id="vnx-c3" class="btn btn-gold btn-next" style="display:none" onclick="go('c4')">Próximo Caso →</button>
+    </div>
+  </div>
+
+  <div id="sc4" class="screen">
+    <div class="card">
+      <div class="q-meta"><span class="q-num">Caso Clínico 3 de 4</span><span class="q-pts">🔴 Difícil</span></div>
+      <div class="case-box"><div class="case-tag">📋 Anamnese Completa</div><div class="case-text">Paciente, 45 anos, insônia crônica há 8 meses com <strong>agitação mental intensa, palpitações noturnas e sonhos excessivos</strong>. Língua vermelha na ponta, saburra fina. Pulso fino e acelerado.<br><br><em>Diagnóstico MTC: Vazio de Yin do Coração com Perturbação do Shen.</em></div></div>
+      <p class="case-instruction">Selecione os <strong>2 pontos</strong> que você agulharia neste caso:</p>
+      <div class="legend-row"><div class="legend-item"><div class="legend-dot ld-red"></div>Disponível</div><div class="legend-item"><div class="legend-dot ld-sel"></div>Selecionado</div><div class="legend-item"><div class="legend-dot ld-green"></div>Correto</div></div>
+      <svg id="svg-c4" viewBox="0 0 200 410" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:210px;display:block;margin:0 auto 6px;overflow:visible">
+        <path d="M38,52 Q100,44 162,52 L148,318 Q142,335 100,340 Q58,335 52,318 Z" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <path d="M38,52 Q100,64 162,52" fill="none" stroke="#c4956a" stroke-width="1.5" opacity="0.7"/>
+        <line x1="100" y1="90" x2="100" y2="335" stroke="#c4a265" stroke-width="0.8" opacity="0.35"/>
+        <line x1="55" y1="316" x2="145" y2="316" stroke="#c4956a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.7"/>
+        <path d="M52,318 Q45,342 50,372 Q60,388 100,392 Q140,388 150,372 Q155,342 148,318" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <path d="M148,318 Q162,310 168,295 Q165,278 155,275 Q145,280 143,295" fill="#fde8d0" stroke="#c4956a" stroke-width="1.5"/>
+        <text x="168" y="295" font-family="sans-serif" font-size="9" fill="#c4956a" text-anchor="start">Radial</text>
+        <text x="32" y="295" font-family="sans-serif" font-size="9" fill="#c4956a" text-anchor="end">Ulnar</text>
+        <text x="100" y="406" font-family="sans-serif" font-size="10" fill="#9ca3af" text-anchor="middle">Vista anterior — Antebraço e punho D</text>
+        <g class="vpoint" id="vc4-1" data-num="1" onclick="selectVP(this,'c4',1)"><circle cx="150" cy="54" r="22"/><text x="150" y="54">1</text></g>
+        <g class="vpoint" id="vc4-2" data-num="2" onclick="selectVP(this,'c4',2)"><circle cx="100" cy="54" r="22"/><text x="100" y="54">2</text></g>
+        <g class="vpoint" id="vc4-3" data-num="3" onclick="selectVP(this,'c4',3)"><circle cx="50" cy="54" r="22"/><text x="50" y="54">3</text></g>
+        <g class="vpoint" id="vc4-4" data-num="4" onclick="selectVP(this,'c4',4)"><circle cx="136" cy="196" r="22"/><text x="136" y="196">4</text></g>
+        <g class="vpoint" id="vc4-5" data-num="5" onclick="selectVP(this,'c4',5)"><circle cx="100" cy="240" r="22"/><text x="100" y="240">5</text></g>
+        <g class="vpoint" id="vc4-6" data-num="6" onclick="selectVP(this,'c4',6)"><circle cx="140" cy="316" r="22"/><text x="140" y="316">6</text></g>
+        <g class="vpoint" id="vc4-7" data-num="7" onclick="selectVP(this,'c4',7)"><circle cx="62" cy="316" r="22"/><text x="62" y="316">7</text></g>
+      </svg>
+      <p class="case-hint">Toque nos pontos para selecionar • Selecione exatamente 2 pontos</p>
+      <div id="vfb-c4" class="feedback" style="display:none"></div>
+      <button id="vbtn-c4" class="verify-btn" disabled onclick="verifyVC('c4')">Verificar Seleção</button>
+      <button id="vnx-c4" class="btn btn-gold btn-next" style="display:none" onclick="go('c5')">Último Caso →</button>
+    </div>
+  </div>
+
+  <div id="sc5" class="screen">
+    <div class="card">
+      <div class="q-meta"><span class="q-num">Caso Clínico 4 de 4</span><span class="q-pts">🔴🔴 Muito Difícil</span></div>
+      <div class="case-box"><div class="case-tag">📋 Anamnese Completa</div><div class="case-text">Paciente, 38 anos, <strong>enxaqueca hemicraniana recorrente</strong> há 2 anos, piora intensa com estresse e período menstrual. Boca amarga, olhos secos e irritabilidade. Língua vermelha nas bordas com saburra amarela fina. Pulso tenso, em corda, e rápido.<br><br><em>Diagnóstico MTC: Qi do Fígado estagnado com Calor — Yang do Fígado se elevando.</em></div></div>
+      <p class="case-instruction">Selecione os <strong>3 pontos principais</strong> do protocolo para este caso:</p>
+      <div class="legend-row"><div class="legend-item"><div class="legend-dot ld-red"></div>Disponível</div><div class="legend-item"><div class="legend-dot ld-sel"></div>Selecionado</div><div class="legend-item"><div class="legend-dot ld-green"></div>Correto</div></div>
+      <svg id="svg-c5" viewBox="0 0 260 490" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:280px;display:block;margin:0 auto 6px;overflow:visible">
+        <path d="M76,15 Q72,80 68,155 Q65,240 68,320 Q70,352 74,375 Q80,405 92,430 L245,440 Q255,444 258,456" fill="none" stroke="#c4956a" stroke-width="2"/>
+        <path d="M158,15 Q168,60 165,120 Q172,210 155,320 Q142,358 135,380 Q128,410 130,430 L90,452 Q80,455 78,458" fill="none" stroke="#c4956a" stroke-width="2"/>
+        <path d="M76,15 Q72,80 68,155 Q65,240 68,320 Q70,352 74,375 Q80,405 92,430 L245,440 Q255,444 258,456 L258,460 Q220,468 78,460 Q68,456 65,445 Q58,420 60,395 Q58,365 60,345 Q62,265 65,190 Q68,110 76,40 Z" fill="#fde8d0" stroke="#c4956a" stroke-width="1.5" opacity="0.8"/>
+        <path d="M92,430 Q90,450 92,460 L245,460 Q255,455 258,448 L245,440 Z" fill="#fde8d0" stroke="#c4956a" stroke-width="1.5"/>
+        <ellipse cx="76" cy="378" rx="12" ry="9" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <ellipse cx="152" cy="100" rx="14" ry="10" fill="#fde8d0" stroke="#c4956a" stroke-width="2"/>
+        <text x="130" y="484" font-family="sans-serif" font-size="10" fill="#9ca3af" text-anchor="middle">Vista lateral direita — Perna e pé</text>
+        <g class="vpoint" id="vc5-1" data-num="1" onclick="selectVP(this,'c5',1)"><circle cx="132" cy="62" r="22"/><text x="132" y="62">1</text></g>
+        <g class="vpoint" id="vc5-2" data-num="2" onclick="selectVP(this,'c5',2)"><circle cx="113" cy="112" r="22"/><text x="113" y="112">2</text></g>
+        <g class="vpoint" id="vc5-3" data-num="3" onclick="selectVP(this,'c5',3)"><circle cx="76" cy="152" r="22"/><text x="76" y="152">3</text></g>
+        <g class="vpoint" id="vc5-4" data-num="4" onclick="selectVP(this,'c5',4)"><circle cx="100" cy="210" r="22"/><text x="100" y="210">4</text></g>
+        <g class="vpoint" id="vc5-5" data-num="5" onclick="selectVP(this,'c5',5)"><circle cx="92" cy="268" r="22"/><text x="92" y="268">5</text></g>
+        <g class="vpoint" id="vc5-6" data-num="6" onclick="selectVP(this,'c5',6)"><circle cx="80" cy="322" r="22"/><text x="80" y="322">6</text></g>
+        <g class="vpoint" id="vc5-7" data-num="7" onclick="selectVP(this,'c5',7)"><circle cx="84" cy="378" r="22"/><text x="84" y="378">7</text></g>
+        <g class="vpoint" id="vc5-8" data-num="8" onclick="selectVP(this,'c5',8)"><circle cx="180" cy="432" r="22"/><text x="180" y="432">8</text></g>
+        <g class="vpoint" id="vc5-9" data-num="9" onclick="selectVP(this,'c5',9)"><circle cx="122" cy="438" r="22"/><text x="122" y="438">9</text></g>
+        <g class="vpoint" id="vc5-10" data-num="10" onclick="selectVP(this,'c5',10)"><circle cx="232" cy="444" r="22"/><text x="232" y="444">10</text></g>
+      </svg>
+      <p class="case-hint">Toque nos pontos para selecionar • Selecione exatamente 3 pontos</p>
+      <div id="vfb-c5" class="feedback" style="display:none"></div>
+      <button id="vbtn-c5" class="verify-btn" disabled onclick="verifyVC('c5')">Verificar Seleção</button>
+      <button id="vnx-c5" class="btn btn-gold btn-next" style="display:none" onclick="calcular()">Ver meu Diagnóstico Completo →</button>
+    </div>
+  </div>
+
+  <div id="s20" class="screen">
+    <div class="card" style="text-align:center">
+      <span style="font-size:52px;display:block;margin-bottom:16px">🔍</span>
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:8px">Analisando suas respostas...</h2>
+      <p style="color:var(--muted);font-size:15px;margin-bottom:4px">Preparando seu diagnóstico personalizado</p>
+      <div class="load-bar-wrap"><div id="load-bar"></div></div>
+      <p id="load-pct" style="font-size:13px;color:var(--muted);margin-bottom:22px">0%</p>
+      <ul class="load-steps">
+        <li class="ls" id="ls1"><div class="ls-icon">📊</div><span>Calculando pontuação técnica</span></li>
+        <li class="ls" id="ls2"><div class="ls-icon">🔎</div><span>Identificando lacunas de conhecimento</span></li>
+        <li class="ls" id="ls3"><div class="ls-icon">📋</div><span>Gerando diagnóstico personalizado</span></li>
+        <li class="ls" id="ls4"><div class="ls-icon">✅</div><span>Preparando recomendações</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="s21" class="screen"></div>
+  <div id="s22" class="screen"></div>
+
+</main>
+
+<script>
+const Q = { score: 0, qual: {}, answered: {} };
+
+const FB = {
+  6:  { ok: "✓ Correto! Meridianos são canais de energia (Qi) que conectam os órgãos à superfície do corpo.", err:"✗ Meridianos não são vasos sanguíneos nem nervos. São canais por onde o Qi (energia vital) flui." },
+  7:  { ok: "✓ Correto! Existem 12 meridianos principais, cada um associado a um órgão Zang ou Fu.", err:"✗ São 12 meridianos principais — um para cada órgão Zang-Fu." },
+  8:  { ok: "✓ Correto! O Qi é a força vital que circula pelos meridianos.", err:"✗ O Qi é a energia vital ou força vital que mantém o organismo em funcionamento." },
+  9:  { ok: "✓ Correto! Madeira→Fígado/Vesícula Biliar; Fogo→Coração; Terra→Baço; Metal→Pulmão; Água→Rim.", err:"✗ O elemento Madeira corresponde ao Fígado. A emoção associada é a raiva." },
+  10: { ok: "✓ Correto! Tonificar = reforçar o Qi deficiente de um meridiano ou órgão.", err:"✗ Tonificar significa estimular e reforçar a energia deficiente — não tem relação com profundidade de agulha." },
+  11: { ok: "✓ Correto! O diagnóstico pela língua avalia: cor do corpo, forma, umidade e saburra.", err:"✗ O diagnóstico pela língua avalia cor, forma, umidade e saburra." },
+  12: { ok: "✓ Correto! A moxabustão é ideal para padrões de frio e deficiência.", err:"✗ A moxabustão é CONTRAINDICADA em padrões de calor, inflamação e febre." },
+  13: { ok: "✓ Correto! A eletroacupuntura é contraindicada em portadores de marca-passo cardíaco.", err:"✗ A principal contraindicação da eletroacupuntura é o marca-passo cardíaco." },
+  14: { ok: "✓ Correto! E36 (Zusanli) tonifica o Baço/Estômago, fortalece o Qi geral e sistema imune.", err:"✗ E36 (Zusanli) fortalece energia digestiva, sistema imune e vitalidade geral." },
+  15: { ok: "✓ Correto! Os 8 meridianos extraordinários funcionam como reservatórios de energia.", err:"✗ Existem 8 meridianos extraordinários: Du Mai, Ren Mai, Chong Mai, Dai Mai e outros." },
+  16: { ok: "✓ Correto! Cada punho tem 3 posições: Cun, Guan e Chi.", err:"✗ O diagnóstico pelo pulso avalia 3 posições em cada punho: Cun, Guan e Chi." },
+  17: { ok: "✓ Correto! Zang = órgãos maciços; Fu = órgãos ocos.", err:"✗ Zang-Fu é a teoria dos órgãos internos (Zang = maciços, Fu = ocos)." },
+  18: { ok: "✓ Correto! A acupuntura é reconhecida por CFM, COFFITO, COFEN e outros conselhos.", err:"✗ A acupuntura pode ser praticada por diferentes profissionais de saúde dentro do escopo do seu conselho." },
+  19: { ok: "✓ Correto! Vazio = deficiência; Plenitude = excesso ou estagnação.", err:"✗ Vazio indica deficiência (de Qi, sangue ou essência); Plenitude indica excesso ou estagnação." }
+};
+
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const next = document.getElementById('s'+n);
+  if (next) { next.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+  updateHeader(n);
+}
+
+function updateHeader(n) {
+  const counter = document.getElementById('step-counter');
+  const pw = document.getElementById('progress-wrap');
+  const pf = document.getElementById('prog-fill');
+  const pl = document.getElementById('prog-label');
+  if (typeof n === 'string') {
+    pw.style.display = 'block'; pf.style.width = '100%'; counter.style.display = 'none';
+    if (n === 'c2') pl.textContent = 'Simulação Clínica • Caso 1 de 4';
+    else if (n === 'c3') pl.textContent = 'Simulação Clínica • Caso 2 de 4';
+    else if (n === 'c4') pl.textContent = 'Simulação Clínica • Caso 3 de 4';
+    else if (n === 'c5') pl.textContent = 'Simulação Clínica • Caso 4 de 4';
+    else pl.textContent = 'Fase Clínica Prática';
+    return;
+  }
+  if (n >= 6 && n <= 19) {
+    pw.style.display = 'block'; const k = n-5; pf.style.width = (k/14*100)+'%';
+    pl.textContent = 'Pergunta '+k+' de 14'; counter.style.display = 'block'; counter.textContent = 'Etapa '+(n-1)+' de 20';
+  } else if (n >= 20) {
+    pw.style.display = 'block'; pf.style.width = '100%'; pl.textContent = 'Teste concluído!'; counter.style.display = 'none';
+  } else if (n >= 1 && n <= 4) {
+    pw.style.display = 'none'; counter.style.display = 'block'; counter.textContent = 'Etapa '+n+' de 20';
+  } else { pw.style.display = 'none'; counter.style.display = 'none'; }
+}
+
+const VC = {
+  sel:     { c2: new Set(), c3: new Set(), c4: new Set(), c5: new Set() },
+  correct: { c2: [4,5], c3: [3,4], c4: [5,7], c5: [2,8,9] }
+};
+
+function selectVP(el, qId, num) {
+  if (el.classList.contains('vp-ok') || el.classList.contains('vp-err') || el.classList.contains('vp-miss')) return;
+  const sel = VC.sel[qId];
+  if (sel.has(num)) { sel.delete(num); el.classList.remove('vp-sel'); }
+  else { sel.add(num); el.classList.add('vp-sel'); }
+  const btn = document.getElementById('vbtn-'+qId);
+  if (btn) btn.disabled = (sel.size === 0);
+}
+
+function verifyVC(qId) {
+  const sel = VC.sel[qId];
+  const correct = new Set(VC.correct[qId]);
+  const allHit = VC.correct[qId].every(p => sel.has(p));
+  const noWrong = [...sel].every(p => correct.has(p));
+  const isOk = allHit && noWrong;
+  const svg = document.getElementById('svg-'+qId);
+  svg.querySelectorAll('.vpoint').forEach(pt => {
+    const num = parseInt(pt.dataset.num, 10);
+    pt.style.pointerEvents = 'none'; pt.classList.remove('vp-sel');
+    if (sel.has(num)) pt.classList.add(correct.has(num) ? 'vp-ok' : 'vp-err');
+    else if (correct.has(num)) pt.classList.add('vp-miss');
+  });
+  const fb = document.getElementById('vfb-'+qId);
+  fb.style.display = 'block';
+  if (isOk) { fb.className = 'feedback fb-ok'; fb.textContent = '✓ Correto! Você identificou exatamente os pontos certos para este caso clínico.'; }
+  else {
+    const nomes = { c2:'GB20 bilateral (pontos 4 e 5)', c3:'BL23 bilateral (pontos 3 e 4)', c4:'PC6 — Neiguan (ponto 5) e HT7 — Shenmen (ponto 7)', c5:'GB34 — Yanglingquan (ponto 2), GB41 — Zulinqi (ponto 8) e LIV3 — Taichong (ponto 9)' };
+    fb.className = 'feedback fb-err';
+    fb.textContent = '✗ Seleção incorreta. Os pontos corretos são: ' + nomes[qId] + '.';
+  }
+  document.getElementById('vbtn-'+qId).style.display = 'none';
+  document.getElementById('vnx-'+qId).style.display = 'flex';
+}
+
+function qual(el, qNum, val) {
+  el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected'); Q.qual[qNum] = val;
+  setTimeout(() => go(qNum+1), 380);
+}
+
+function know(el, sNum) {
+  if (Q.answered[sNum]) return;
+  Q.answered[sNum] = true;
+  const opts = document.getElementById('o'+sNum);
+  const isCorrect = el.dataset.correct === 'true';
+  if (isCorrect) { el.classList.add('is-correct'); Q.score++; }
+  else { el.classList.add('is-wrong'); opts.querySelectorAll('.opt').forEach(o => { if (o.dataset.correct === 'true') o.classList.add('is-correct'); }); }
+  const fb = document.getElementById('fb'+sNum);
+  const txt = FB[sNum];
+  if (fb && txt) { fb.className = 'feedback '+(isCorrect?'fb-ok':'fb-err'); fb.textContent = isCorrect?txt.ok:txt.err; fb.style.display='block'; }
+  const nx = document.getElementById('nx'+sNum);
+  if (nx) nx.style.display = 'flex';
+}
+
+function calcular() {
+  go(20);
+  const bar = document.getElementById('load-bar');
+  const pct = document.getElementById('load-pct');
+  const ls = [1,2,3,4].map(i => document.getElementById('ls'+i));
+  let p = 0;
+  const iv = setInterval(() => {
+    const inc = p<18?1.1:p<65?0.52:p<88?0.65:1.0;
+    p = Math.min(p+inc, 100);
+    bar.style.width = p+'%'; pct.textContent = Math.round(p)+'%';
+    if (p>=20 && !ls[0].classList.contains('on')) ls[0].className='ls on';
+    if (p>=45) { ls[0].className='ls done'; ls[0].querySelector('.ls-icon').textContent='✓'; if(!ls[1].classList.contains('on')) ls[1].className='ls on'; }
+    if (p>=70) { ls[1].className='ls done'; ls[1].querySelector('.ls-icon').textContent='✓'; if(!ls[2].classList.contains('on')) ls[2].className='ls on'; }
+    if (p>=90) { ls[2].className='ls done'; ls[2].querySelector('.ls-icon').textContent='✓'; if(!ls[3].classList.contains('on')) ls[3].className='ls on'; }
+    if (p>=100) { clearInterval(iv); ls[3].className='ls done'; ls[3].querySelector('.ls-icon').textContent='✓'; setTimeout(mostrarResultado, 900); }
+  }, 55);
+}
+
+function mostrarResultado() {
+  const s = Q.score, t = 14, pct = Math.round(s/t*100);
+  let cfg;
+  if (s<=4) cfg = { level:'🌱 Iniciante', cls:'lv-iniciante', title:'Você está no ponto de partida — e isso é bom!', desc:`Você acertou <strong>${s} de ${t} perguntas</strong> (${pct}%). Nosso diagnóstico revela que você ainda não possui o conhecimento técnico necessário para atender pacientes com acupuntura com segurança.`, gaps:['Fundamentos da Medicina Tradicional Chinesa','Teoria dos Meridianos e do Qi','Teoria dos 5 Elementos e seus órgãos','Diagnóstico por pulso e por língua','Técnicas de tonificação, dispersão e moxabustão','Aspectos legais da prática no Brasil'] };
+  else if (s<=8) cfg = { level:'📚 Nível Básico', cls:'lv-basico', title:'Você tem noção — mas há lacunas que podem comprometer pacientes', desc:`Você acertou <strong>${s} de ${t} perguntas</strong> (${pct}%). Você conhece alguns conceitos fundamentais, mas nosso diagnóstico identificou lacunas importantes que podem gerar diagnósticos imprecisos.`, gaps:['Diagnóstico diferencial por pulso e língua','Teoria Zang-Fu aplicada à clínica','Meridianos extraordinários e suas indicações','Protocolos para as queixas mais comuns','Contraindicações e segurança clínica','Integração entre teoria e decisão clínica'] };
+  else if (s<=11) cfg = { level:'🎯 Intermediário', cls:'lv-intermediario', title:'Boa base teórica — mas faltam os pilares clínicos avançados', desc:`Você acertou <strong>${s} de ${t} perguntas</strong> (${pct}%). Você tem uma base teórica acima da média! Mas existem conceitos clínicos avançados que ainda precisam ser consolidados.`, gaps:['Domínio avançado de meridianos extraordinários','Diagnóstico integrado: pulso + língua + sintomas','Protocolos para condições crônicas e complexas','Estratégias avançadas de tonificação e dispersão','Construção de planos de tratamento completos','Prática clínica supervisionada'] };
+  else cfg = { level:'⭐ Avançado', cls:'lv-avancado', title:'Excelente domínio teórico! A prática estruturada é o próximo nível', desc:`Você acertou <strong>${s} de ${t} perguntas</strong> (${pct}%). Parabéns! Você demonstrou domínio teórico muito acima da média.`, gaps:['Protocolo clínico estruturado e replicável','Abordagem de casos complexos e multissistêmicos','Atualização com pesquisas e evidências recentes','Como se posicionar e cobrar como especialista','Estratégias de captação de pacientes','Supervisão clínica contínua'] };
+
+  const gapsHtml = cfg.gaps.map(g => `<div class="gap-row"><span class="gap-ico">⚡</span><span>${g}</span></div>`).join('');
+
+  document.getElementById('s21').innerHTML = `
+    <div class="card">
+      <div class="level-badge ${cfg.cls}">${cfg.level}</div>
+      <div style="text-align:center;margin:20px 0">
+        <div class="score-ring"><div class="score-n">${s}</div><div class="score-t">de ${t}</div></div>
+        <p style="font-size:14px;color:var(--muted);margin-top:8px">${pct}% de acertos</p>
+      </div>
+      <h2 class="res-title">${cfg.title}</h2>
+      <p class="res-desc">${cfg.desc}</p>
+      <div class="gaps-box"><div class="gaps-title">📋 Áreas que precisam de desenvolvimento:</div>${gapsHtml}</div>
+      <div class="cta-hint"><strong>💡 Boa notícia:</strong> O Prof. Cleistenes desenvolveu um guia completo que cobre exatamente essas lacunas — do zero à aplicação clínica.</div>
+      <div style="text-align:center;padding:18px 0 4px;color:var(--muted);font-size:13px">↓ Confira a solução desenvolvida para o seu nível</div>
+    </div>
+    <div class="offer-dark">
+      <div class="offer-badge">🎓 Oferta Especial — Acesso Imediato</div>
+      <h2 class="offer-h2">Acupuntura:<br><em>Do Qi à Agulha</em></h2>
+      <p class="offer-sub">O guia completo dos pontos, meridianos e protocolos para tratar dor — com <strong>Prof. Cleistenes</strong></p>
+      <img src="assets/mockup-ebook.png" alt="Ebook Acupuntura: Do Qi à Agulha + 2 Aulas Bônus" style="width:100%;max-width:420px;display:block;margin:0 auto 20px;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.5)"/>
+      <div style="background:linear-gradient(135deg,#1e6b45,#0d3d28);border:1.5px solid var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:20px">
+        <p style="font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🎁 Bônus exclusivos inclusos</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="background:var(--gold);color:#000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;white-space:nowrap">GRÁTIS</span><span style="font-size:14px;color:#fff">🎬 <strong>Aula 01</strong> — Fundamentos do Qi e dos Meridianos</span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="background:var(--gold);color:#000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;white-space:nowrap">GRÁTIS</span><span style="font-size:14px;color:#fff">🎬 <strong>Aula 02</strong> — Protocolos Práticos para Dor Crônica</span></div>
+        </div>
+      </div>
+      <ul class="features">
+        <li class="feat"><span class="feat-ico">✦</span><span>Guia completo em PDF — todos os 12 meridianos e pontos principais</span></li>
+        <li class="feat"><span class="feat-ico">✦</span><span>Diagnóstico por pulso e língua explicado do zero</span></li>
+        <li class="feat"><span class="feat-ico">✦</span><span>Protocolos para as queixas mais comuns: dor, insônia e mais</span></li>
+        <li class="feat"><span class="feat-ico">✦</span><span>+ 2 aulas gravadas em vídeo (bônus gratuito)</span></li>
+        <li class="feat"><span class="feat-ico">✦</span><span>Acesso imediato após a compra</span></li>
+      </ul>
+      <div style="text-align:center;margin:22px 0 18px">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:4px">De <s style="color:#e05050">R$&nbsp;157,00</s></p>
+        <p style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:2px">Por apenas</p>
+        <p style="font-size:52px;font-weight:900;color:#fff;line-height:1;margin-bottom:2px">R$&nbsp;97</p>
+        <p style="font-size:13px;color:var(--muted)">pagamento único • acesso vitalício</p>
+      </div>
+      <div class="guarantee"><span style="font-size:26px">🛡️</span><span><strong>Garantia de 7 dias.</strong> Se não gostar, devolvemos 100% do investimento.</span></div>
+      <a href="#" class="offer-cta">🚀 Quero Acesso Agora por R$97</a>
+    </div>
+    <div class="card">
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:16px">O que dizem os alunos:</h3>
+      <div class="testi"><div class="stars">★★★★★</div><p class="testi-text">"Antes do curso eu achava que sabia o básico. Depois das primeiras aulas percebi que meu conhecimento tinha lacunas enormes. Hoje atendo com segurança e já tenho renda extra consistente."</p><div class="testi-by">Dra. Amanda R. — Fisioterapeuta, São Paulo</div></div>
+      <div class="testi"><div class="stars">★★★★★</div><p class="testi-text">"Sou de outra área, não da saúde. Imaginei que seria impossível. Em 4 meses consegui a certificação e já tenho uma carteira de pacientes fixos."</p><div class="testi-by">Carlos M. — Administrador, Curitiba</div></div>
+      <div class="testi"><div class="stars">★★★★★</div><p class="testi-text">"O diagnóstico pelo pulso era um mistério total para mim. Hoje consigo identificar padrões em minutos. O método do professor é diferente de tudo que já vi."</p><div class="testi-by">Enf. Luciana T. — Enfermeira, Belo Horizonte</div></div>
+    </div>
+  `;
+  go(21);
+}
+</script>
+
+</body>
+</html>
